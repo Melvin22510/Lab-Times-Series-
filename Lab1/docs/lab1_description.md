@@ -20,7 +20,7 @@ Nếu phân tích trực tiếp trên dữ liệu thô bị khuyết (`NaN`) ho�
 #### Inputs
 | Nguồn đầu vào | Mô tả | Ghi chú kỹ thuật |
 | --- | --- | --- |
-| **AirPassengers Dataset** (`data/raw/airline-passengers.csv`) | Chuỗi thời gian đơn biến theo tháng giai đoạn 1949–1960 (144 quan sát) gồm cột thời gian `Month` và biến mục tiêu `Passengers`. | Có thể tải từ URL (`raw.githubusercontent.com/jbrownlee/Datasets/master/airline-passengers.csv`) rồi lưu cục bộ tại `data/raw/`. |
+| **AirPassengers Dataset** (`data/raw/AirPassengers.csv`) | Chuỗi thời gian đơn biến theo tháng giai đoạn 1949–1960 (144 quan sát) gồm cột thời gian `Month` và biến mục tiêu `#Passengers`. | Có thể tải từ URL (`raw.githubusercontent.com/jbrownlee/Datasets/master/AirPassengers.csv`) rồi lưu cục bộ tại `data/raw/`. |
 | **Synthetic White Noise** | Chuỗi nhiễu trắng ngẫu nhiên sinh bằng NumPy gồm `1000` điểm ($\mathcal{N}(0, 1)$). | Cố định `seed=42` để đảm bảo kết quả tái lập. |
 | **Synthetic Missing Data** | Bản sao của `df` được gán giả lập giá trị `NaN` (bao gồm cả điểm thiếu đơn lẻ và đoạn thiếu liên tiếp). | Không ghi đè lên dữ liệu gốc. |
 
@@ -52,7 +52,7 @@ Bài làm được đánh giá đạt yêu cầu khi thỏa mãn toàn bộ tiê
 
 | Hạng mục | Ánh xạ | Tiêu chí đạt |
 | --- | --- | --- |
-| **Chất lượng dữ liệu** | Bài tập 4 | Tạo được `NaN` giả lập (điểm lẻ & liên tiếp); kiểm tra bằng `isna().sum()`; xử lý bằng cả 2 cách (`ffill` và `interpolation`); phát hiện outliers bằng `Rolling mean/variance` và `Z-score` (hoặc `IQR`); có biểu đồ so sánh trước–sau xử lý lưu tại `outputs/figures/`. |
+| **Chất lượng dữ liệu** | Bài tập 4 | Tạo được `NaN` giả lập (điểm lẻ & liên tiếp); kiểm tra bằng `isna().sum()`; xử lý bằng cả 2 cách (`ffill` và `interpolation`); phát hiện outliers bằng `Rolling mean/variance`, `Z-score` và `IQR` (kèm biểu đồ `03_outliers_detection.png`); có 2 biểu đồ so sánh trước–sau xử lý missing (`02_missing_vs_ffill.png` và `02b_missing_vs_interpolation.png`) lưu tại `output/figures/`. |
 | **Trực quan hóa chuỗi** | Bài tập 5 | Có đủ 4 nhóm biểu đồ: line chart toàn bộ chuỗi, rolling mean & rolling std (`window=12`), seasonal plot theo tháng, heatmap seasonality (`month × year`); có kết luận về xu hướng, mùa vụ nổi bật và bất thường. |
 | **Phân rã chuỗi** | Bài tập 3 | Sử dụng đúng dữ liệu tháng (`period=12`) với Classical Decomposition (hoặc STL); vẽ đủ 4 thành phần (`Observed`, `Trend`, `Seasonal`, `Residual`); mô tả rõ xu hướng tăng/giảm, mùa vụ mạnh/yếu và mức độ giống White Noise của Residual. |
 | **Phân tích ACF/PACF** | Bài tập 1 | Có bước xem trước dữ liệu (`head`, `info`, `plot`); tính và vẽ ACF/PACF đến `40 lags`; trả lời rõ 3 ý: mức độ tự tương quan, biểu hiện xu hướng/mùa vụ và các lag quan trọng nhất. |
@@ -114,7 +114,7 @@ Hệ thống được thiết kế theo kiến trúc pipeline tuyến tính gồ
 | --- | --- | --- | --- |
 | `src/config.py` | Lưu hằng số và đường dẫn tập trung (`DATA_URL`, `RAW_PATH`, `CLEAN_PATH`, `FIG_DIR`, `SEED=42`, `LAGS=40`, `WINDOW=12`, `PERIOD=12`, `WN_SIZE=1000`, `Z_THRESHOLD=3.0`). | Dùng chung | Cấu hình toàn cục |
 | `src/data_loader.py` | Tải dữ liệu (local hoặc URL), chuyển `Month` sang `datetime64`, sắp xếp tăng dần, đặt làm Index, in `head()`, `info()` và vẽ biểu đồ tổng quan thô. | BT1 (bước 1) | `DataFrame` gốc, `01_raw_overview.png` |
-| `src/data_quality.py` | Giả lập `NaN`, kiểm tra `isna().sum()`, xử lý bằng `ffill` và `interpolate(method='linear')`, phát hiện outliers bằng Rolling mean/std + Z-score (hoặc IQR), vẽ trước–sau và lưu dữ liệu sạch. | BT4 | `airpassengers_clean.csv`, `02_missing_comparison.png`, `03_outliers_detection.png` |
+| `src/data_quality.py` | Giả lập `NaN`, kiểm tra `isna().sum()`, xử lý bằng `ffill` và `interpolate(method='linear')`, phát hiện outliers bằng Rolling mean/variance + Z-score + IQR (bảng đối chiếu + biểu đồ 3 tầng), vẽ 2 biểu đồ trước–sau xử lý missing (`NaN` vs `ffill`, `NaN` vs `Interpolation`) và lưu dữ liệu sạch. | BT4 | `airpassengers_clean.csv`, `02_missing_vs_ffill.png`, `02b_missing_vs_interpolation.png`, `03_outliers_detection.png` |
 | `src/visualization.py` | Vẽ line chart toàn chuỗi, rolling mean/std (`window=12`), seasonal plot theo tháng qua các năm và heatmap seasonality (`month × year`). | BT5 | `04_line_rolling.png`, `05_seasonal_plot.png`, `06_seasonality_heatmap.png` |
 | `src/decomposition.py` | Phân rã chuỗi bằng `seasonal_decompose(..., model='multiplicative', period=12)` (tùy chọn hàm phụ chạy STL trên `log`), vẽ 4 thành phần và xuất nhận xét cơ bản cho Residual. | BT3 | `07_decomposition.png` |
 | `src/autocorrelation.py` | Tính & vẽ ACF/PACF đến `40 lags`; sinh 1000 điểm White Noise bằng NumPy, vẽ ACF với dải tin cậy 95%, đếm tỉ lệ lag vượt ngưỡng (in stdout) và vẽ biểu đồ so sánh cạnh nhau với AirPassengers. | BT1 (bước 2–3), BT2 | `08_acf_pacf_airpassengers.png`, `09_acf_white_noise.png`, `10_acf_comparison.png` |
@@ -126,7 +126,7 @@ Hệ thống được thiết kế theo kiến trúc pipeline tuyến tính gồ
 lab1-time-series-eda/
 ├── data/
 │   ├── raw/
-│   │   └── airline-passengers.csv       # Dữ liệu gốc AirPassengers (1949–1960)
+│   │   └── AirPassengers.csv       # Dữ liệu gốc AirPassengers (1949–1960)
 │   └── processed/
 │       └── airpassengers_clean.csv      # Chuỗi sạch sau xử lý missing (BT4)
 |
@@ -151,7 +151,8 @@ lab1-time-series-eda/
 ├── outputs/
 │   ├── figures/                         # Toàn bộ biểu đồ đầu ra
 │   │   ├── 01_raw_overview.png
-│   │   ├── 02_missing_comparison.png
+│   │   ├── 02_missing_vs_ffill.png
+│   │   ├── 02b_missing_vs_interpolation.png
 │   │   ├── 03_outliers_detection.png
 │   │   ├── 04_line_rolling.png
 │   │   ├── 05_seasonal_plot.png
@@ -169,7 +170,7 @@ lab1-time-series-eda/
 Luồng dữ liệu tuân theo trình tự chuẩn Chương 1 (**tiền xử lý trước khi phân tích cấu trúc**) để tránh sai số dây chuyền:
 
 ```text
-[airline-passengers.csv]
+[AirPassengers.csv]
         │
         ▼ (1. Load & Validate — data_loader.py)
   df_raw (DatetimeIndex, monthly) ──► outputs/figures/01_raw_overview.png
@@ -177,13 +178,14 @@ Luồng dữ liệu tuân theo trình tự chuẩn Chương 1 (**tiền xử lý
         ▼ (2. Quality Check & Cleaning — data_quality.py | BT4)
   df_missing (NaN giả lập) ──► stdout: isna().sum()
         │
-        ├──► df_ffill / df_interp ──► outputs/figures/02_missing_comparison.png
+        ├──► df_ffill  ──► output/figures/02_missing_vs_ffill.png
+        ├──► df_interp ──► output/figures/02b_missing_vs_interpolation.png
         │
-        └──► df_clean (linear interpolation)
+        └──► df_clean (linear interpolation + xử lý outliers)
                   │
-                  ├──► Outlier scan (Rolling mean/var, Z-score / IQR)
-                  │       ──► stdout: outlier rows/indices
-                  │       ──► outputs/figures/03_outliers_detection.png
+                  ├──► Outlier scan (Rolling mean/var, Z-score, IQR)
+                  │       ──► stdout/table: bảng đối chiếu outlier rows/indices
+                  │       ──► output/figures/03_outliers_detection.png
                   │
                   └──► save: data/processed/airpassengers_clean.csv
                             │
@@ -213,8 +215,8 @@ Luồng dữ liệu tuân theo trình tự chuẩn Chương 1 (**tiền xử lý
 
 | Bước | Input | Xử lý chính | Output |
 | --- | --- | --- | --- |
-| **1. Nạp & Khám phá thô** | `data/raw/airline-passengers.csv` | Parse `Month`, đặt Index, kiểm tra schema | `df_raw`, `01_raw_overview.png` |
-| **2. Tiền xử lý (BT4)** | `df_raw` | Tạo `NaN`, đếm missing, so sánh `ffill` vs `interpolation`, quét outliers | `airpassengers_clean.csv`, `02_...png`, `03_...png` |
+| **1. Nạp & Khám phá thô** | `data/raw/AirPassengers.csv` | Parse `Month`, đặt Index, kiểm tra schema | `df_raw`, `01_raw_overview.png` |
+| **2. Tiền xử lý (BT4)** | `df_raw` | Tạo `NaN`, đếm missing, so sánh `ffill` vs `interpolation`, quét outliers (bảng + biểu đồ 3 tầng) | `airpassengers_clean.csv`, `02_missing_vs_ffill.png`, `02b_missing_vs_interpolation.png`, `03_outliers_detection.png` |
 | **3. Trực quan hóa (BT5)** | `airpassengers_clean.csv` | Line chart, rolling mean/std (`12`), seasonal plot, heatmap | `04_...png`, `05_...png`, `06_...png` |
 | **4. Phân rã (BT3)** | `airpassengers_clean.csv` | Classical Multiplicative (`period=12`) hoặc STL + log | `07_decomposition.png`, `resid` |
 | **5. Tự tương quan (BT1)** | `airpassengers_clean.csv` | Tính ACF/PACF đến `40 lags`, tìm lag nổi bật | `08_acf_pacf_airpassengers.png` |
